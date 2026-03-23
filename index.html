@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+  
+  <title>Frontend Mentor | E-commerce product page</title>
+
+  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
+   <style>
+        /* Reset */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kumbh Sans', sans-serif;
+            background-color: #ffffff;
+            color: #69707d;
+            min-height: 100vh;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;700&display=swap');
+
+        /* ========== HEADER / NAVBAR ========== */
+        .header {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 56px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1d2026;
+            letter-spacing: -1px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav li a {
+            text-decoration: none;
+            color: #69707d;
+            font-size: 15px;
+            padding: 28px 0;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav li a:hover {
+            color: #1d2026;
+        }
+
+        .nav li a:hover::after {
+            content: '';
+            position: absolute;
+            bottom: -21px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #ff7e1b;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .cart-icon-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .cart-icon {
+            width: 22px;
+            height: 22px;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .cart-icon-wrapper:hover .cart-icon {
+            opacity: 1;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: #ff7e1b;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 8px;
+            border-radius: 10px;
+            display: none; /* JS will toggle this */
+        }
+
+        .cart-badge.show {
+            display: block;
+        }
+
+        .avatar-wrapper {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .avatar-wrapper:hover {
+            border-color: #ff7e1b;
+        }
+
+        .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ========== CART DROPDOWN (hidden by default) ========== */
+        .cart-dropdown {
+            position: absolute;
+            top: 80px;
+            right: 80px;
+            width: 360px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            display: none; /* JS will toggle */
+        }
+
+        .cart-dropdown.show {
+            display: block;
+        }
+
+        .cart-dropdown-header {
+            padding: 24px 24px 20px;
+            border-bottom: 1px solid #e8e8e8;
+            font-weight: 700;
+            color: #1d2026;
+            font-size: 16px;
+        }
+
+        .cart-dropdown-body {
+            padding: 24px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-empty-msg {
+            color: #69707d;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .cart-item {
+            display: none; /* JS will show when items added */
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .cart-item.show {
+            display: flex;
+        }
+
+        .cart-item-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-size: 16px;
+            color: #69707d;
+        }
+
+        .cart-item-price-line {
+            font-size: 16px;
+            color: #69707d;
+        }
+
+        .cart-item-price-line .total {
+            font-weight: 700;
+            color: #1d2026;
+        }
+
+        .cart-item-delete {
+            cursor: pointer;
+            width: 14px;
+            height: 14px;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .cart-item-delete:hover {
+            opacity: 1;
+        }
+
+        .cart-checkout-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: #ff7e1b;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 24px;
+            display: none; /* JS will show */
+        }
+
+        .cart-checkout-btn.show {
+            display: block;
+        }
+
+        /* ========== MAIN PRODUCT SECTION ========== */
+        .product-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 0;
+            display: flex;
+            align-items: center;
+            gap: 80px;
+        }
+
+        /* ===== LEFT: IMAGE GALLERY ===== */
+        .product-gallery {
+            flex: 1;
+            max-width: 450px;
+        }
+
+        .main-image-wrapper {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .main-image {
+            width: 100%;
+            display: block;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+        }
+
+        /* Prev/Next arrows on main image - hidden on desktop, for lightbox/mobile */
+        .main-image-nav {
+            display: none; /* Could be shown via JS for lightbox */
+        }
+
+        .thumbnails {
+            display: flex;
+            gap: 24px;
+            margin-top: 28px;
+        }
+
+        .thumbnail-wrapper {
+            flex: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            background: #fff;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .thumbnail-wrapper:hover {
+            border-color: #ff7e1b;
+        }
+
+        .thumbnail-wrapper.active {
+            border-color: #ff7e1b;
+        }
+
+        .thumbnail-wrapper.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 9px;
+        }
+
+        .thumbnail-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0);
+            transition: background 0.3s;
+            border-radius: 9px;
+        }
+
+        .thumbnail-wrapper:hover::after {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .thumbnail-img {
+            width: 100%;
+            display: block;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+        }
+
+        /* ===== RIGHT: PRODUCT INFO ===== */
+        .product-info {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .product-company {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ff7e1b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .product-title {
+            font-size: 44px;
+            font-weight: 700;
+            color: #1d2026;
+            line-height: 1.1;
+            margin-bottom: 32px;
+        }
+
+        .product-description {
+            font-size: 16px;
+            line-height: 1.65;
+            color: #69707d;
+            margin-bottom: 28px;
+        }
+
+        /* Pricing */
+        .price-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .current-price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1d2026;
+        }
+
+        .discount-badge {
+            background-color: #ffeee2;
+            color: #ff7e1b;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .original-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #b6bcc8;
+            text-decoration: line-through;
+            margin-bottom: 32px;
+        }
+
+        /* Quantity + Add to Cart */
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            background-color: #f6f8fd;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 56px;
+            min-width: 155px;
+        }
+
+        .quantity-btn {
+            width: 50px;
+            height: 100%;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s;
+        }
+
+        .quantity-btn:hover {
+            opacity: 0.6;
+        }
+
+        .quantity-btn-icon {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ff7e1b;
+            line-height: 1;
+        }
+
+        .quantity-value {
+            flex: 1;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1d2026;
+            min-width: 50px;
+            user-select: none;
+        }
+
+        .add-to-cart-btn {
+            flex: 1;
+            height: 56px;
+            background-color: #ff7e1b;
+            border: none;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            box-shadow: 0 20px 50px -20px #ff7e1b;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #ffab6a;
+        }
+
+        .add-to-cart-btn svg {
+            fill: #fff;
+            width: 18px;
+            height: 18px;
+        }
+
+        .add-to-cart-btn span {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* ========== LIGHTBOX OVERLAY (hidden by default) ========== */
+        .lightbox-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 200;
+            display: none; /* JS will toggle */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-overlay.show {
+            display: flex;
+        }
+
+        .lightbox-container {
+            position: relative;
+            max-width: 550px;
+            width: 100%;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .lightbox-close svg {
+            width: 20px;
+            height: 20px;
+            fill: #fff;
+            transition: fill 0.3s;
+        }
+
+        .lightbox-close:hover svg {
+            fill: #ff7e1b;
+        }
+
+        .lightbox-main-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            overflow: visible;
+        }
+
+        .lightbox-main-img {
+            width: 100%;
+            display: block;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+        }
+
+        .lightbox-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+            overflow: visible;
+        }
+
+        .lightbox-nav-btn:hover {
+            border-color: #ff7e1b;
+        }
+
+        .lightbox-nav-btn.prev {
+            left: -28px;
+        }
+
+        .lightbox-nav-btn.next {
+            right: -28px;
+        }
+
+        .lightbox-nav-btn svg {
+            width: 13px;
+            height: 18px;
+        }
+
+        .lightbox-thumbnails {
+            display: flex;
+            gap: 24px;
+            margin-top: 28px;
+            padding: 0 40px;
+        }
+
+        .lightbox-thumb-wrapper {
+            flex: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            background: #fff;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .lightbox-thumb-wrapper:hover {
+            border-color: #ff7e1b;
+        }
+
+        .lightbox-thumb-wrapper.active {
+            border-color: #ff7e1b;
+        }
+
+        .lightbox-thumb-wrapper.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 9px;
+        }
+
+        .lightbox-thumb-img {
+            width: 100%;
+            display: block;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+        }
+
+        /* ========== SVG Icons inline helpers ========== */
+        .icon-cart {
+            fill: currentColor;
+        }
+
+        /* ========== Responsive (basic) ========== */
+        @media (max-width: 1100px) {
+            .header {
+                padding: 20px 24px;
+            }
+            .product-section {
+                padding: 60px 24px;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .product-section {
+                flex-direction: column;
+                padding: 0;
+                gap: 0;
+            }
+
+            .product-gallery {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .main-image-wrapper {
+                border-radius: 0;
+            }
+
+            .thumbnails {
+                display: none;
+            }
+
+            .product-info {
+                max-width: 100%;
+                padding: 24px;
+            }
+
+            .product-title {
+                font-size: 28px;
+            }
+
+            .action-row {
+                flex-direction: column;
+            }
+
+            .quantity-selector {
+                width: 100%;
+            }
+
+            .add-to-cart-btn {
+                width: 100%;
+            }
+
+            .nav {
+                display: none; /* Would be a mobile menu */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== HEADER ========== -->
+    <header class="header">
+        <div class="header-left">
+            <a href="#" class="logo">sneakers</a>
+            <ul class="nav">
+                <li><a href="#">Collections</a></li>
+                <li><a href="#">Men</a></li>
+                <li><a href="#">Women</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+        <div class="header-right">
+            <div class="cart-icon-wrapper" id="cart-icon-wrapper">
+                <!-- Cart SVG Icon -->
+                <img src="./images/icon-cart.svg" alt="Cart Icon" class="cart-icon">
+                <span class="cart-badge" id="cart-badge">0</span>
+            </div>
+            <div class="avatar-wrapper">
+                <img src="./images/image-avatar.png" alt="User Avatar" id="avatar-img">
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== CART DROPDOWN ========== -->
+    <div class="cart-dropdown" id="cart-dropdown">
+        <div class="cart-dropdown-header">Cart</div>
+        <div class="cart-dropdown-body" id="cart-dropdown-body">
+            <p class="cart-empty-msg" id="cart-empty-msg">Your cart is empty.</p>
+            <div class="cart-item" id="cart-item">
+                <img src="./images/image-product-1-thumbnail.jpg" alt="Product Thumbnail" class="cart-item-thumb" id="cart-item-thumb">
+                <div class="cart-item-info">
+                    <p class="cart-item-name" id="cart-item-name">Fall Limited Edition Sneakers</p>
+                    <p class="cart-item-price-line">
+                        $125.00 x <span id="cart-item-qty">0</span> 
+                        <span class="total" id="cart-item-total">$0.00</span>
+                    </p>
+                </div>
+                <svg class="cart-item-delete" id="cart-item-delete" width="14" height="16" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 2.625V1.75C0 1.334.334 1 .75 1h3.5l.294-.584A.741.741 0 015.213 0h3.574a.75.75 0 01.672.416L9.75 1h3.5c.416 0 .75.334.75.75v.875a.376.376 0 01-.375.375H.375A.376.376 0 010 2.625zm13 1.75V14.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 011 14.5V4.375C1 4.169 1.169 4 1.375 4h11.25c.206 0 .375.169.375.375zM4.5 6.5c0-.275-.225-.5-.5-.5s-.5.225-.5.5v7c0 .275.225.5.5.5s.5-.225.5-.5v-7zm3 0c0-.275-.225-.5-.5-.5s-.5.225-.5.5v7c0 .275.225.5.5.5s.5-.225.5-.5v-7zm3 0c0-.275-.225-.5-.5-.5s-.5.225-.5.5v7c0 .275.225.5.5.5s.5-.225.5-.5v-7z" fill="#C3CAD9" fill-rule="nonzero"/>
+                </svg>
+            </div>
+            <button class="cart-checkout-btn" id="cart-checkout-btn">Checkout</button>
+        </div>
+    </div>
+
+    <!-- ========== PRODUCT SECTION ========== -->
+    <main class="product-section">
+
+        <!-- LEFT: Image Gallery -->
+        <div class="product-gallery">
+            <div class="main-image-wrapper" id="main-image-wrapper">
+                <img src="./images/image-product-1.jpg" alt="Product Image 1" class="main-image" id="main-image">
+            </div>
+            <div class="thumbnails" id="thumbnails">
+                <div class="thumbnail-wrapper active" data-index="0">
+                    <img src="./images/image-product-1-thumbnail.jpg" alt="Thumbnail 1" class="thumbnail-img">
+                </div>
+                <div class="thumbnail-wrapper" data-index="1">
+                    <img src="./images/image-product-2-thumbnail.jpg" alt="Thumbnail 2" class="thumbnail-img">
+                </div>
+                <div class="thumbnail-wrapper" data-index="2">
+                    <img src="./images/image-product-3-thumbnail.jpg" alt="Thumbnail 3" class="thumbnail-img">
+                </div>
+                <div class="thumbnail-wrapper" data-index="3">
+                    <img src="./images/image-product-4-thumbnail.jpg" alt="Thumbnail 4" class="thumbnail-img">
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Product Info -->
+        <div class="product-info">
+            <p class="product-company">Sneaker Company</p>
+            <h1 class="product-title">Fall Limited Edition Sneakers</h1>
+            <p class="product-description">
+                These low-profile sneakers are your perfect casual wear companion. Featuring a durable rubber outer sole, they'll withstand everything the weather can offer.
+            </p>
+            <div class="price-row">
+                <span class="current-price">$125.00</span>
+                <span class="discount-badge">50%</span>
+            </div>
+            <p class="original-price">$250.00</p>
+            <div class="action-row">
+                <div class="quantity-selector">
+                    <button class="quantity-btn" id="quantity-minus">
+                        <span class="quantity-btn-icon">−</span>
+                    </button>
+                    <span class="quantity-value" id="quantity-value">0</span>
+                    <button class="quantity-btn" id="quantity-plus">
+                        <span class="quantity-btn-icon">+</span>
+                    </button>
+                </div>
+                <button class="add-to-cart-btn" id="add-to-cart-btn">
+                    <img src="./images/icon-cart.svg" alt="">
+                    <span>Add to cart</span>
+                </button>
+            </div>
+        </div>
+    </main>
+                                      
+    <!-- ========== LIGHTBOX OVERLAY ========== -->
+    <div class="lightbox-overlay" id="lightbox-overlay">
+        <div class="lightbox-container">
+            <button class="lightbox-close" id="lightbox-close">
+                <img src="./images/icon-close.svg" alt="Close Lightbox">
+            </button>
+            <div class="lightbox-main-wrapper">
+                <img src="./images/image-product-1.jpg" alt="Lightbox Image" class="lightbox-main-img" id="lightbox-main-img">
+                <button class="lightbox-nav-btn prev" id="lightbox-prev">
+                    <img src="./images/icon-previous.svg" alt="Previous Image">
+                </button>
+                <button class="lightbox-nav-btn next" id="lightbox-next">
+                    <img src="./images/icon-next.svg" alt="Next Image">
+                </button>
+            </div>
+            <div class="lightbox-thumbnails" id="lightbox-thumbnails">
+                <div class="lightbox-thumb-wrapper active" data-index="0">
+                    <img src="./images/image-product-1-thumbnail.jpg" alt="Lightbox Thumb 1" class="lightbox-thumb-img">
+                </div>
+                <div class="lightbox-thumb-wrapper" data-index="1">
+                    <img src="./images/image-product-2-thumbnail.jpg" alt="Lightbox Thumb 2" class="lightbox-thumb-img">
+                </div>
+                <div class="lightbox-thumb-wrapper" data-index="2">
+                    <img src="./images/image-product-3-thumbnail.jpg" alt="Lightbox Thumb 3" class="lightbox-thumb-img">
+                </div>
+                <div class="lightbox-thumb-wrapper" data-index="3">
+                    <img src="./images/image-product-4-thumbnail.jpg" alt="Lightbox Thumb 4" class="lightbox-thumb-img">
+                </div>
+            </div>
+        </div>
+    </div>
+    </body>
+
+    <!-- 
+    ========== JavaScript 区域 ==========
+    
+    关键元素 ID 列表，方便你编写 JS：
+
+    【导航/购物车】
+    - #cart-icon-wrapper    : 购物车图标容器（点击打开/关闭下拉）
+    - #cart-badge           : 购物车数量徽章（添加 class "show" 显示）
+    - #cart-dropdown        : 购物车下拉面板（添加 class "show" 显示）
+    - #cart-empty-msg       : "购物车为空"提示
+    - #cart-item            : 购物车商品行（添加 class "show" 显示）
+    - #cart-item-thumb      : 购物车商品缩略图
+    - #cart-item-name       : 购物车商品名称
+    - #cart-item-qty        : 购物车商品数量
+    - #cart-item-total      : 购物车商品总价
+    - #cart-item-delete     : 删除购物车商品按钮
+    - #cart-checkout-btn    : 结账按钮（添加 class "show" 显示）
+
+    【商品图片切换】
+    - #main-image           : 主商品大图
+    - #main-image-wrapper   : 主图容器（点击打开灯箱）
+    - #thumbnails           : 缩略图容器
+    - .thumbnail-wrapper    : 每个缩略图（data-index="0~3"，active class 切换）
+
+    【数量选择器】
+    - #quantity-minus       : 减少数量按钮
+    - #quantity-plus        : 增加数量按钮
+    - #quantity-value       : 当前数量显示
+
+    【加入购物车】
+    - #add-to-cart-btn      : 加入购物车按钮
+
+    【灯箱 Lightbox】
+    - #lightbox-overlay     : 灯箱遮罩层（添加 class "show" 显示）
+    - #lightbox-close       : 关闭灯箱按钮
+    - #lightbox-main-img    : 灯箱大图
+    - #lightbox-prev        : 灯箱上一张按钮
+    - #lightbox-next        : 灯箱下一张按钮
+    - #lightbox-thumbnails  : 灯箱缩略图容器
+    - .lightbox-thumb-wrapper: 灯箱缩略图（data-index="0~3"）
+
+    【头像】
+    - #avatar-img           : 用户头像图片
+    -->
+
+    <script>
+        const mainImageWrapper = document.getElementById('main-image-wrapper');
+        const thumbnails = document.querySelectorAll('.thumbnail-wrapper');
+        thumbnails.forEach(item => {
+          item.addEventListener("click",(e) => {
+            const index = item.getAttribute("data-index")
+            document.getElementById("main-image").src = `./images/image-product-${parseInt(index)+1}.jpg`
+            document.getElementById("lightbox-main-img").src = `./images/image-product-${parseInt(index)+1}.jpg`
+            thumbnails.forEach(i => i.classList.remove("active"))
+            item.classList.add("active")
+          })
+        })
+        mainImageWrapper.addEventListener("click", () => {
+          document.getElementById("lightbox-overlay").classList.add("show")
+          const lightboxCloseBtn = document.getElementById("lightbox-close")
+          lightboxCloseBtn.addEventListener("click", () => {
+            document.getElementById("lightbox-overlay").classList.remove("show")
+          })
+          const lightboxPrevBtn = document.getElementById("lightbox-prev")
+          const lightboxNextBtn = document.getElementById("lightbox-next")
+          lightboxPrevBtn.addEventListener("click", () => {
+            const currentSrc = document.getElementById("lightbox-main-img").src
+            let currentIndex = parseInt(currentSrc.match(/image-product-(\d)\.jpg/)[1]) - 1
+            currentIndex = (currentIndex - 1 + 4) % 4
+            document.getElementById("lightbox-main-img").src = `./images/image-product-${currentIndex+1}.jpg`
+            const lightboxThumbnails = document.querySelector("#lightbox-thumbnails").querySelectorAll(".lightbox-thumb-wrapper")
+            lightboxThumbnails.forEach(i => i.classList.remove("active"))
+            lightboxThumbnails[currentIndex].classList.add("active")
+          })
+          lightboxNextBtn.addEventListener("click", () => {
+            const currentSrc = document.getElementById("lightbox-main-img").src
+            let currentIndex = parseInt(currentSrc.match(/image-product-(\d)\.jpg/)[1]) - 1
+            currentIndex = (currentIndex + 1) % 4
+            document.getElementById("lightbox-main-img").src = `./images/image-product-${currentIndex+1}.jpg`
+            const lightboxThumbnails = document.querySelector("#lightbox-thumbnails").querySelectorAll(".lightbox-thumb-wrapper")
+            lightboxThumbnails.forEach(i => i.classList.remove("active"))
+            lightboxThumbnails[currentIndex].classList.add("active")
+          })
+          const lightboxThumbnails = document.querySelector("#lightbox-thumbnails").querySelectorAll(".lightbox-thumb-wrapper")
+          lightboxThumbnails.forEach(item => {
+            item.addEventListener("click",(e) => {
+              const index = item.getAttribute("data-index")
+              document.getElementById("lightbox-main-img").src = `./images/image-product-${parseInt(index)+1}.jpg`
+              lightboxThumbnails.forEach(i => i.classList.remove("active"))
+              item.classList.add("active")
+            })
+          })
+        })
+        const btnMinus = document.getElementById("quantity-minus")
+        const btnPlus = document.getElementById("quantity-plus")
+        const quantityValue = document.getElementById("quantity-value")
+        let quantity = 0
+        btnMinus.addEventListener("click", () => {
+          if (quantity > 0) {
+            quantity--
+            quantityValue.textContent = quantity
+          }
+        })
+        btnPlus.addEventListener("click", () => {
+          quantity++
+          quantityValue.textContent = quantity
+        })
+        const addToCartBtn = document.getElementById("add-to-cart-btn")
+        const cartBadge = document.getElementById("cart-badge")
+        const cartDropdown = document.getElementById("cart-dropdown")
+        const cartEmptyMsg = document.getElementById("cart-empty-msg")
+        const cartItem = document.getElementById("cart-item")
+        const cartItemQty = document.getElementById("cart-item-qty")
+        const cartItemTotal = document.getElementById("cart-item-total")
+        const cartIconWrapper = document.getElementById("cart-icon-wrapper")
+        addToCartBtn.addEventListener("click", () => {
+          if (quantity > 0) {
+            cartBadge.textContent = quantity
+            cartBadge.classList.add("show")
+            cartEmptyMsg.style.display = "none"
+            cartItem.classList.add("show")
+            cartItemQty.textContent = quantity
+            cartItemTotal.textContent = `$${(125 * quantity).toFixed(2)}`
+          }
+        })
+        cartIconWrapper.addEventListener("click", () => {
+          cartDropdown.classList.toggle("show")
+        })
+        const cartItemDeleteBtn = document.getElementById("cart-item-delete")
+        cartItemDeleteBtn.addEventListener("click", () => {
+          quantity = 0
+          quantityValue.textContent = quantity
+          cartBadge.textContent = quantity
+          cartBadge.classList.remove("show")
+          cartEmptyMsg.style.display = "block"
+          cartItem.classList.remove("show")
+        }) 
+    </script>
+
+</body>
+</html>    
